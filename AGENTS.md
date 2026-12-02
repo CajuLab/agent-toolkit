@@ -120,12 +120,12 @@ Se houver trabalho de outra tarefa, impedimento na troca, falha no fetch ou base
 1. Implemente e execute as validações pertinentes.
 2. Quando houver pedido de publicação, confira os gatilhos conhecidos no perfil e o workflow efetivo em `.github/workflows/`. Informe se o push acionará deploy, mesmo antes do merge do PR.
 3. Confirme a existência de `homologacao` no remoto. Se faltar, siga Dúvidas; não substitua por `main` nem crie uma base automaticamente.
-4. Siga a skill [publicar-tarefa](.claude/skills/publicar-tarefa/SKILL.md): commit das alterações necessárias, push da branch e criação ou reutilização do PR para `homologacao`. Mostre título e descrição do PR e só crie após a confirmação do usuário.
+4. Siga a skill [publicar-tarefa](skills/publicar-tarefa/SKILL.md): commit das alterações necessárias, push da branch e criação ou reutilização do PR para `homologacao`. Mostre título e descrição do PR e só crie após a confirmação do usuário.
 5. Respeite restrições expressas, como abrir PR apenas de commits existentes. Entregue o link do PR e as validações realizadas.
 
 ## Git e entrega
 
-- A revisão independente pelo [agente revisor](.claude/agents/revisor.md) é opcional e só deve ser acionada por pedido explícito. Não é condição para entregar ou publicar.
+- A revisão independente pelo [agente revisor](agentes/revisor.md) é opcional e só deve ser acionada por pedido explícito. Não é condição para entregar ou publicar.
 - Preserve alterações preexistentes. Não reverta nem sobrescreva trabalho do usuário para facilitar a tarefa.
 - Commit, quando solicitado: `tipo(escopo) #ticket descrição em pt-BR`. Não acrescente `Co-Authored-By`, "Generated with" nem outra linha de atribuição a commits ou descrições de PR, mesmo que a ferramenta ou o agente sugira.
 - Antes de entregar, revise o diff e execute `git diff --check`. Se houver commit autorizado, conclua primeiro as verificações pertinentes acima.

@@ -9,7 +9,7 @@ Conclua a publicação solicitada no repositório municipal correto. Esta skill 
 
 ## Contexto e preparação
 
-- Leia o `AGENTS.md` da raiz deste toolkit (três níveis acima da pasta desta skill) e siga seu workflow. Use o município escolhido na sessão; se faltar, apresente os perfis e aguarde a escolha. Leia o perfil e `docs/api.md` ou `docs/web.md`, conforme o repo afetado.
+- Leia o `AGENTS.md` da raiz deste toolkit (pasta onde a sessão foi iniciada) e siga seu workflow. Use o município escolhido na sessão; se faltar, apresente os perfis e aguarde a escolha. Leia o perfil e `docs/api.md` ou `docs/web.md`, conforme o repo afetado.
 - Confirme ticket, raiz Git, branch atual e remoto de destino. Confira o status, os diffs staged/unstaged e arquivos novos. Use o padrão municipal `<prefixo>-<ticket>-<descricao-curta>`; não renomeie nem crie outra branch automaticamente durante a publicação se a atual estiver incorreta.
 - API e Web têm publicações separadas. Publique apenas os repos incluídos no pedido e, quando ambos participarem, relacione os dois PRs e descreva o contrato/dependências.
 - Consulte `.github/workflows/` e os hooks locais configurados para identificar efeitos do push e do commit. Um deploy automático previsto no workflow faz parte dos efeitos a informar antes de executar a publicação solicitada. Não desabilite hooks nem altere workflows para conseguir publicar.
@@ -51,7 +51,7 @@ Conclua a publicação solicitada no repositório municipal correto. Esta skill 
 
   Inclua `Relacionado` somente quando API e Web forem publicadas juntas. Crie o primeiro PR, depois o segundo já com o link do primeiro, e então atualize o primeiro com o link do segundo.
 - **Antes de criar o PR, sempre mostre ao usuário repo, base, título e corpo de cada PR e aguarde a confirmação.** Crie somente após a confirmação expressa; ajuste o texto se ele pedir mudanças e mostre de novo. Isso vale mesmo quando o pedido inicial foi publicar ou abrir o PR. As validações realizadas e as observações (deploy acionado, commits extras na base, limitações) são informadas ao usuário no chat, não no corpo do PR.
-- Não faça merge, aprovação em nome de terceiros ou deploy manual. O agente revisor via Codex permanece opcional e não deve ser acionado sem pedido.
+- Não faça merge, aprovação em nome de terceiros ou deploy manual. O agente revisor permanece opcional e não deve ser acionado sem pedido.
 
 ## Resultado
 
