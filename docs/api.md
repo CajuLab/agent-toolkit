@@ -50,8 +50,8 @@ Aplicam-se ao código novo e à lógica alterada no escopo da tarefa, respeitand
 ## Rotas, permissões e respostas
 
 - Registre rotas do domínio no RouteServiceProvider e confirme middleware de autenticação/autorização; não suponha que o grupo de `routes/api.php` já autentica.
-- Confira `app/Http/Middleware/Can.php`, uso de `can:` e Policies existentes; Quiterianópolis registra `AvisoPolicy`.
-- Na família `PermissionSeeder`/`RoleSeeder`, atualize o cadastro e os JSON de cada papel autorizado: o RoleSeeder recria vínculos a partir deles. Cajueiro, Luís Correia e São Bernardo usam outra variante (`PermissionsSeeder`/`RolesSeeder`); leia o seeder e seu fluxo antes de alterar permissões. Confira quem chama os seeders em `DatabaseSeeder`, sem presumir aplicação automática no deploy.
+- Confira `app/Http/Middleware/Can.php`, uso de `can:` e Policies existentes; o perfil lista Policies específicas do município.
+- Na família `PermissionSeeder`/`RoleSeeder`, atualize o cadastro e os JSON de cada papel autorizado: o RoleSeeder recria vínculos a partir deles. Alguns municípios usam outra variante (`PermissionsSeeder`/`RolesSeeder`), indicada no perfil; leia o seeder e seu fluxo antes de alterar permissões. Confira quem chama os seeders em `DatabaseSeeder`, sem presumir aplicação automática no deploy.
 - Não use ids fixos de papel/usuário para conceder acesso. Confirme a emissão de abilities no login e informe quando relogar for necessário.
 - Para definir ou alterar respostas, siga o [contrato entre API e Web](arquitetura.md#contrato-entre-api-e-web).
 - Leia o Handler local antes de depender de 403/404/422: há variantes que convertem exceções em 500.

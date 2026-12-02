@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Atualiza apenas este checkout, sem descartar trabalho local.
+# Uso: bash atualizar-toolkit.sh [claude|codex]  (agente que chamou o hook)
 set -euo pipefail
+agente=${1:-claude}
 aviso() { printf 'Toolkit: %s\n' "$*"; }
 repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
 cd "$repo"
@@ -31,7 +33,14 @@ if [[ "$(git branch --show-current)" != main || "$(git rev-parse HEAD)" != "$atu
   exit 0
 fi
 if git merge --ff-only --quiet "$alvo"; then
-  printf '%s\n' '{"hookSpecificOutput":{"hookEventName":"SessionStart","reloadSkills":true,"additionalContext":"Toolkit atualizado pela main. Releia AGENTS.md e as referências da tarefa antes de trabalhar. Se configurações de hooks ou agentes mudaram, reinicie a sessão para carregá-las."}}'
+  # Regera os arquivos de cada agente a partir das fontes atualizadas.
+  bash "$repo/instalar.sh" --atualizar >&2 || aviso 'falha ao regerar os arquivos dos agentes; rode bash instalar.sh.'
+  contexto='Toolkit atualizado pela main. Releia AGENTS.md e as referências da tarefa antes de trabalhar. Se configurações de hooks ou agentes mudaram, reinicie a sessão para carregá-las.'
+  if [[ "$agente" == codex ]]; then
+    printf '{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"%s"}}\n' "$contexto"
+  else
+    printf '{"hookSpecificOutput":{"hookEventName":"SessionStart","reloadSkills":true,"additionalContext":"%s"}}\n' "$contexto"
+  fi
 else
   aviso 'não foi possível aplicar fast-forward; confira o Git antes de tentar novamente.'
 fi

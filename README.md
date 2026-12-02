@@ -13,9 +13,31 @@ agent-toolkit/
 │   ├── guaribas.md        # um arquivo curto por município
 │   ├── vera-mendes.md
 │   └── ...
-├── .claude/               # hook de início, agente revisor e skills
+├── skills/                # skills (fonte única para Claude e Codex)
+├── agentes/               # agentes, como o revisor (fonte única)
+├── instalar.sh            # gera os arquivos de cada agente de código
 └── atualizar-toolkit.sh   # atualização da main ao iniciar sessão
 ```
+
+## Instalação
+
+Depois de clonar (ou ao trocar de agente), rode na pasta do toolkit:
+
+```bash
+bash instalar.sh
+```
+
+Escolha Claude Code, Codex ou ambos (ou passe `claude`, `codex` ou `ambos` como argumento). O script gera, a partir das fontes neutras, os arquivos no formato de cada agente:
+
+| Fonte | Claude Code | Codex |
+|---|---|---|
+| `AGENTS.md` | `CLAUDE.md` (`@AGENTS.md`, versionado) | lido nativamente |
+| `skills/<nome>/` | link em `.claude/skills/` | link em `.agents/skills/` |
+| `agentes/revisor.md` | link em `.claude/agents/` | `.codex/agents/revisor.toml` gerado |
+| MCP Context7 | `.mcp.json` | `.codex/config.toml` |
+| Hook de atualização | `.claude/settings.json` | `.codex/config.toml` |
+
+Os arquivos gerados ficam fora do Git; edite sempre as fontes. Rodar de novo com outra escolha remove o que foi gerado para o agente não escolhido. O Codex só carrega `.codex/config.toml` (MCP, hook e agentes) quando o projeto está marcado como confiável e pode pedir aprovação do hook na primeira execução.
 
 ## Iniciar uma sessão
 
@@ -59,19 +81,15 @@ Para adicionar um município, crie `municipios/<slug>.md` seguindo um perfil exi
 
 ## Agente revisor opcional
 
-O [revisor](.claude/agents/revisor.md) chama um modelo OpenAI pelo Codex CLI para revisar as alterações locais, sem corrigir arquivos. No Claude, peça: **“Use o agente revisor com Codex para revisar estas alterações.”** Ele usa o município da sessão e usa por padrão `gpt-6.1-sol` com raciocínio `low` (leve). No Codex, peça para seguir o mesmo arquivo do agente; a definição em `.claude/agents/` é descoberta nativamente apenas pelo Claude.
+O [revisor](agentes/revisor.md) chama o **outro** agente de código pela CLI para revisar as alterações locais, sem corrigir arquivos: no Claude Code ele chama o Codex (`codex exec`, sandbox `read-only`); no Codex ele chama o Claude Code (`claude -p` em modo plan, sem ferramentas de edição). Peça: **“Use o agente revisor para revisar estas alterações.”** Ele usa o município da sessão.
 
-É necessário ter Codex CLI instalado, autenticado e acesso ao modelo escolhido. Quem usa apenas Claude continua normalmente: não há instalação automática, hook de revisão nem revisão obrigatória. O padrão é Sol (`gpt-6.1-sol`) com raciocínio leve (`low`), podendo substituir o modelo por pedido explícito ou `CODEX_REVIEW_MODEL`. A chamada usa `codex exec --model` com sandbox `read-only`, conforme a [documentação de execução não interativa](https://learn.chatgpt.com/docs/non-interactive-mode).
-
-O agente chama diretamente `codex exec`, passando pela entrada padrão o objetivo, o município confirmado, o escopo e o conteúdo das regras aplicáveis. Não há script intermediário. O modelo padrão pode ser substituído por pedido explícito ou pela variável `CODEX_REVIEW_MODEL`.
-
-Erros de autenticação, modelo ou execução são reportados sem substituição silenciosa. A revisão cobre staged, unstaged e arquivos novos não ignorados. A execução consome o uso da conta configurada no Codex. Evite alterar os arquivos enquanto a revisão está em andamento.
+Não há modelo fixo: a revisão usa o modelo e o esforço padrão configurados na CLI chamada. Um modelo só é passado se você pedir explicitamente. É necessário ter a outra CLI instalada e autenticada; sem ela, o revisor informa que a revisão não ocorreu e o desenvolvimento segue normalmente. A execução consome o uso da conta configurada na CLI chamada. Evite alterar os arquivos enquanto a revisão está em andamento.
 
 ## Publicar tarefa
 
-A skill [publicar-tarefa](.claude/skills/publicar-tarefa/SKILL.md) confere o ticket, a branch municipal, as alterações e as validações; publica somente a tarefa e abre ou reutiliza o PR para `homologacao`. Não faz merge nem deploy manual.
+A skill [publicar-tarefa](skills/publicar-tarefa/SKILL.md) confere o ticket, a branch municipal, as alterações e as validações; publica somente a tarefa e abre ou reutiliza o PR para `homologacao`. Não faz merge nem deploy manual.
 
-No Claude Code, use `/publicar-tarefa` ou peça **“Publique a tarefa #7304”**. No Codex, peça **“Publique a tarefa #7304 seguindo a skill indicada no AGENTS.md”**; o arquivo fica em `.claude/skills/` e não é descoberto nativamente como skill pelo Codex. O AGENTS encaminha o pedido para o mesmo procedimento. O município e o repo são os confirmados na sessão.
+Depois da instalação, a skill é descoberta nativamente pelos dois agentes. No Claude Code, use `/publicar-tarefa`; em ambos, pode pedir **“Publique a tarefa #7304”**. O município e o repo são os confirmados na sessão.
 
 ## Aplicação das regras
 
@@ -85,8 +103,8 @@ Mantenha os padrões comuns em `docs/api.md`, `docs/web.md` e `docs/arquitetura.
 
 ## Atualização automática
 
-O hook `SessionStart` do Claude Code executa `atualizar-toolkit.sh` ao iniciar, retomar ou limpar uma sessão aberta nesta pasta. Ele busca `origin/main` e aplica somente fast-forward quando o checkout está na `main` e sem alterações locais. Não cria commits, não faz push e não descarta mudanças. Falhas de rede, divergências ou trabalho local fazem a atualização ser pulada com aviso.
+O hook `SessionStart` (Claude Code e Codex, conforme a instalação) executa `atualizar-toolkit.sh` ao iniciar, retomar ou limpar uma sessão aberta nesta pasta. Ele busca `origin/main` e aplica somente fast-forward quando o checkout está na `main` e sem alterações locais. Não cria commits, não faz push e não descarta mudanças. Falhas de rede, divergências ou trabalho local fazem a atualização ser pulada com aviso.
 
-A atualização vale apenas para este toolkit, não para APIs ou Webs municipais. O hook tem limite de 30 segundos. Se houver atualização, o agente recebe instrução para reler o AGENTS; alterações de hooks ou definições de agentes podem exigir reiniciar a sessão. A recarga de skills usa o recurso `reloadSkills` das versões compatíveis do Claude Code. Veja a [referência de SessionStart](https://code.claude.com/docs/en/hooks#sessionstart).
+A atualização vale apenas para este toolkit, não para APIs ou Webs municipais. O hook tem limite de 30 segundos. Se houver atualização, o script regera os arquivos instalados (`instalar.sh --atualizar`) e o agente recebe instrução para reler o AGENTS; alterações de hooks ou definições de agentes podem exigir reiniciar a sessão. A recarga de skills usa o recurso `reloadSkills` das versões compatíveis do Claude Code. Veja a [referência de SessionStart](https://code.claude.com/docs/en/hooks#sessionstart).
 
-Para executar manualmente, use `bash atualizar-toolkit.sh`. O hook é específico do Claude Code; outros agentes podem executar esse comando manualmente. O arquivo precisa estar presente no clone para a atualização automática começar a funcionar.
+Para executar manualmente, use `bash atualizar-toolkit.sh`. O hook só existe depois de rodar `instalar.sh`.

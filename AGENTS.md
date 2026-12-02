@@ -14,11 +14,12 @@ Sistemas municipais de gestão escolar, com uma API Laravel e uma aplicação We
 - Sem município escolhido, liste os perfis e siga a seção Dúvidas antes de planejar, revisar ou alterar a aplicação. Aguarde a escolha, mesmo havendo apenas um perfil.
 - Não escolha o município por semelhança, pelo diretório ou por configuração antiga. Se o perfil não existir, apresente os disponíveis.
 - Caminhos informados explicitamente na conversa têm prioridade. Confira sua existência e as raízes Git.
-- Após a escolha do município, procure em `~/repositorios/<municipio>/<municipio>-api` e `~/repositorios/<municipio>/<municipio>-web`. Use o slug do perfil; os nomes das pastas seguem esse padrão.
+- Após a escolha do município, procure em `~/repositorios/<municipio>/<municipio>-api` e `~/repositorios/<municipio>/<municipio>-web`. Use o slug do perfil; os nomes das pastas seguem esse padrão. O slug é idêntico ao nome da pasta, com ou sem hífen (ex.: `luis-correia`, `morrocabecanotempo`); não normalize.
 - Valide a raiz Git e o manifest de cada lado necessário (`composer.json` na API, `package.json` na Web). Informe os caminhos encontrados e prossiga sem pedir confirmação.
 - Se o caminho esperado não existir ou não estiver acessível, informe o impedimento e siga Dúvidas. Não procure fora de `~/repositorios` nem tente nomes alternativos por conta própria.
 - Mantenha município e caminhos durante a sessão. Ao trocar de município, leia o novo perfil. Cada nova sessão exige escolha própria; não grave seleção global.
 - Alterações apenas nas regras comuns não exigem município.
+- Se `.toolkit-instalado` não existir na raiz do toolkit, avise o usuário para rodar `bash instalar.sh`: sem ele, skills, revisor, MCP e hook de atualização não são carregados. Skills e agentes ficam em `skills/` e `agentes/`; edite essas fontes, não os arquivos gerados.
 
 Execute comandos na raiz do repo resolvido. Antes de editar, confira:
 
@@ -120,12 +121,12 @@ Se houver trabalho de outra tarefa, impedimento na troca, falha no fetch ou base
 1. Implemente e execute as validações pertinentes.
 2. Quando houver pedido de publicação, confira os gatilhos conhecidos no perfil e o workflow efetivo em `.github/workflows/`. Informe se o push acionará deploy, mesmo antes do merge do PR.
 3. Confirme a existência de `homologacao` no remoto. Se faltar, siga Dúvidas; não substitua por `main` nem crie uma base automaticamente.
-4. Siga a skill [publicar-tarefa](.claude/skills/publicar-tarefa/SKILL.md): commit das alterações necessárias, push da branch e criação ou reutilização do PR para `homologacao`. Mostre título e descrição do PR e só crie após a confirmação do usuário.
+4. Siga a skill [publicar-tarefa](skills/publicar-tarefa/SKILL.md): commit das alterações necessárias, push da branch e criação ou reutilização do PR para `homologacao`. Antes de commitar, enviar ou criar o PR, mostre mensagem do commit, arquivos, branch, título e descrição do PR e só execute após a confirmação do usuário.
 5. Respeite restrições expressas, como abrir PR apenas de commits existentes. Entregue o link do PR e as validações realizadas.
 
 ## Git e entrega
 
-- A revisão independente pelo [agente revisor](.claude/agents/revisor.md) é opcional e só deve ser acionada por pedido explícito. Não é condição para entregar ou publicar.
+- A revisão independente pelo [agente revisor](agentes/revisor.md) é opcional e só deve ser acionada por pedido explícito. Não é condição para entregar ou publicar.
 - Preserve alterações preexistentes. Não reverta nem sobrescreva trabalho do usuário para facilitar a tarefa.
 - Commit, quando solicitado: `tipo(escopo) #ticket descrição em pt-BR`. Não acrescente `Co-Authored-By`, "Generated with" nem outra linha de atribuição a commits ou descrições de PR, mesmo que a ferramenta ou o agente sugira.
 - Antes de entregar, revise o diff e execute `git diff --check`. Se houver commit autorizado, conclua primeiro as verificações pertinentes acima.
