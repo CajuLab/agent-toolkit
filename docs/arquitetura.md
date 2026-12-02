@@ -61,7 +61,7 @@ O controller chama uma Action quando a operação é um caso de uso simples. Qua
 
 Antes de implementar o consumo, defina método, rota, permissão, entrada, resposta, paginação e erros. Confirme o comportamento no controller, nos Resources e no interceptor do município.
 
-Preserve contratos existentes. Uso de Resources, envelopes e códigos de erro varia entre municípios; um exemplo de Vera Mendes não define o contrato dos demais. Mantenha o mesmo nome de permissão nos dois lados, status HTTP coerentes e mensagens ao usuário em pt-BR.
+Preserve contratos existentes. Uso de Resources, envelopes e códigos de erro varia entre municípios; o exemplo de um município não define o contrato dos demais. Mantenha o mesmo nome de permissão nos dois lados, status HTTP coerentes e mensagens ao usuário em pt-BR.
 
 Registre as particularidades dos contratos no perfil municipal e use referências ao código para os detalhes. Quando mudar um contrato, atualize o perfil e os consumidores envolvidos na mesma tarefa.
 
