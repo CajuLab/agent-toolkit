@@ -14,7 +14,7 @@ Sistemas municipais de gestão escolar, com uma API Laravel e uma aplicação We
 - Sem município escolhido, liste os perfis e siga a seção Dúvidas antes de planejar, revisar ou alterar a aplicação. Aguarde a escolha, mesmo havendo apenas um perfil.
 - Não escolha o município por semelhança, pelo diretório ou por configuração antiga. Se o perfil não existir, apresente os disponíveis.
 - Caminhos informados explicitamente na conversa têm prioridade. Confira sua existência e as raízes Git.
-- Após a escolha do município, procure em `~/repositorios/<municipio>/<municipio>-api` e `~/repositorios/<municipio>/<municipio>-web`. Use o slug do perfil; os nomes das pastas seguem esse padrão.
+- Após a escolha do município, procure em `~/repositorios/<municipio>/<municipio>-api` e `~/repositorios/<municipio>/<municipio>-web`. Use o slug do perfil; os nomes das pastas seguem esse padrão. O slug é idêntico ao nome da pasta, com ou sem hífen (ex.: `luis-correia`, `morrocabecanotempo`); não normalize.
 - Valide a raiz Git e o manifest de cada lado necessário (`composer.json` na API, `package.json` na Web). Informe os caminhos encontrados e prossiga sem pedir confirmação.
 - Se o caminho esperado não existir ou não estiver acessível, informe o impedimento e siga Dúvidas. Não procure fora de `~/repositorios` nem tente nomes alternativos por conta própria.
 - Mantenha município e caminhos durante a sessão. Ao trocar de município, leia o novo perfil. Cada nova sessão exige escolha própria; não grave seleção global.
