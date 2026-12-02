@@ -19,6 +19,7 @@ Sistemas municipais de gestão escolar, com uma API Laravel e uma aplicação We
 - Se o caminho esperado não existir ou não estiver acessível, informe o impedimento e siga Dúvidas. Não procure fora de `~/repositorios` nem tente nomes alternativos por conta própria.
 - Mantenha município e caminhos durante a sessão. Ao trocar de município, leia o novo perfil. Cada nova sessão exige escolha própria; não grave seleção global.
 - Alterações apenas nas regras comuns não exigem município.
+- Se `.toolkit-instalado` não existir na raiz do toolkit, avise o usuário para rodar `bash instalar.sh`: sem ele, skills, revisor, MCP e hook de atualização não são carregados. Skills e agentes ficam em `skills/` e `agentes/`; edite essas fontes, não os arquivos gerados.
 
 Execute comandos na raiz do repo resolvido. Antes de editar, confira:
 
