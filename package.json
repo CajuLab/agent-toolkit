@@ -1,0 +1,24 @@
+{
+  "name": "agent-toolkit",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Instalador do agent-toolkit para Claude Code e Codex",
+  "type": "module",
+  "bin": {
+    "agent-toolkit": "bin/agent-toolkit.mjs"
+  },
+  "files": [
+    "bin",
+    "lib"
+  ],
+  "engines": {
+    "node": ">=16"
+  },
+  "scripts": {
+    "test": "node test/instalador.test.mjs"
+  },
+  "dependencies": {
+    "@clack/prompts": "0.11.0",
+    "picocolors": "1.1.1"
+  }
+}
