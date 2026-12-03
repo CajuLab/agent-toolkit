@@ -36,11 +36,14 @@ Escolha Claude Code, Codex ou ambos (ou passe `claude`, `codex` ou `ambos` como 
 | `agentes/revisor.md` | link em `.claude/agents/` | `.codex/agents/revisor.toml` gerado |
 | MCP Context7 | `.mcp.json` | `.codex/config.toml` |
 | Hook de atualização | `.claude/settings.json` | `.codex/config.toml` |
+| Plugin [ponytail](https://github.com/DietrichGebert/ponytail) | `.claude/settings.json` | não disponível (o Codex não tem plugins) |
 
 Os arquivos gerados ficam fora do Git; edite sempre as fontes. Rodar de novo com outra escolha remove o que foi gerado para o agente não escolhido. Requer `python3`.
 
 Configurações próprias são preservadas:
-- **JSON:** em `.claude/settings.json` e `.mcp.json`, o script inclui ou retira só o hook e o MCP do toolkit; seus hooks, permissões e outros MCPs continuam lá.
+- **JSON:** em `.claude/settings.json` e `.mcp.json`, o script inclui ou retira só o hook, o MCP e o plugin do toolkit; seus hooks, permissões, plugins e outros MCPs continuam lá.
+
+O ponytail orienta o Claude Code a escolher a solução mais simples que funcione. Na primeira sessão na pasta do toolkit, o Claude Code pede para confiar no marketplace e instalar o plugin. As regras de validação do `AGENTS.md` continuam valendo.
 - **Arquivos não gerados pelo toolkit:** são copiados para `.toolkit-backups/<data>/` antes de serem substituídos. Isso vale para um `.codex/config.toml` seu ou para uma pasta com o nome de uma skill.
 - **JSON inválido:** se um dos JSON estiver inválido, o script para sem alterar nada.
 

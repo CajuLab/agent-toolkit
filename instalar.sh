@@ -97,6 +97,17 @@ else:
         hooks.pop("SessionStart", None)
     if not hooks:
         del dados["hooks"]
+    # Plugin ponytail (só Claude Code): marketplace no GitHub e plugin habilitado.
+    mercados = dados.setdefault("extraKnownMarketplaces", {})
+    plugins = dados.setdefault("enabledPlugins", {})
+    mercados.pop("ponytail", None)
+    plugins.pop("ponytail@ponytail", None)
+    if acao == "instalar":
+        mercados["ponytail"] = {"source": {"source": "github", "repo": "DietrichGebert/ponytail"}}
+        plugins["ponytail@ponytail"] = True
+    for chave in ("extraKnownMarketplaces", "enabledPlugins"):
+        if not dados[chave]:
+            del dados[chave]
 print(json.dumps(dados, indent=2, ensure_ascii=False) if dados else "")
 PY
 }
@@ -220,7 +231,7 @@ verificar() {
     # Compara o conteúdo, não a formatação: o arquivo já tem tudo o que a instalação incluiria?
     canonico() { python3 -I -c 'import json, sys; print(json.dumps(json.load(sys.stdin), sort_keys=True))' 2>/dev/null; }
     [[ -f .claude/settings.json && "$(json .claude/settings.json settings instalar "$context7_url" 'bash "$CLAUDE_PROJECT_DIR/atualizar-toolkit.sh" claude' 2>/dev/null | canonico)" == "$(canonico < .claude/settings.json)" ]] \
-      && ok 'hook de atualização em .claude/settings.json' || falha 'hook ausente ou desatualizado em .claude/settings.json'
+      && ok 'hook de atualização e ponytail em .claude/settings.json' || falha 'hook ou ponytail ausente ou desatualizado em .claude/settings.json'
     [[ -f .mcp.json && "$(json .mcp.json mcp instalar "$context7_url" x 2>/dev/null | canonico)" == "$(canonico < .mcp.json)" ]] \
       && ok 'Context7 em .mcp.json' || falha 'Context7 ausente ou desatualizado em .mcp.json'
     for a in agentes/*.md; do [[ -e ".claude/agents/${a##*/}" ]] && ok "agente ${a##*/}" || falha "agente ${a##*/} ausente em .claude/agents"; done
