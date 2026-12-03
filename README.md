@@ -15,19 +15,36 @@ agent-toolkit/
 │   └── ...
 ├── skills/                # skills (fonte única para Claude e Codex)
 ├── agentes/               # agentes, como o revisor (fonte única)
-├── instalar.sh            # gera os arquivos de cada agente de código
+├── bin/, lib/            # instalador (npx github:RegisJrdev/agent-toolkit)
+├── instalar.sh            # atalho para o instalador sem perguntas
 └── atualizar-toolkit.sh   # atualização da main ao iniciar sessão
 ```
 
 ## Instalação
 
-Depois de clonar (ou ao trocar de agente), rode na pasta do toolkit:
+Com Node.js 16 ou superior (recomendado: 22) e Git, rode em qualquer pasta:
 
 ```bash
-bash instalar.sh
+npx github:RegisJrdev/agent-toolkit
 ```
 
-Escolha Claude Code, Codex ou ambos (ou passe `claude`, `codex` ou `ambos` como argumento). O script gera, a partir das fontes neutras, os arquivos no formato de cada agente:
+O assistente:
+1. Usa o checkout atual, se você estiver dentro do toolkit. Senão, pergunta onde instalar (sugere `~/agent-toolkit`) e clona o repositório lá.
+2. Pergunta para quais agentes instalar: Claude Code, Codex ou os dois. Já vêm marcados os que têm a CLI instalada.
+3. Pergunta o que instalar. Tudo vem marcado; desmarque o que não quiser:
+   - cada skill de `skills/`;
+   - cada agente de `agentes/`;
+   - o MCP Context7;
+   - a atualização automática;
+   - o plugin ponytail, só no Claude Code.
+4. Mostra o que vai ser criado, alterado ou removido e pede confirmação.
+5. Instala, verifica e mostra os próximos passos.
+
+A escolha fica registrada em `.toolkit-instalado`. Rodar o assistente de novo traz marcado o que está instalado, e a atualização automática respeita o que ficou de fora. Itens novos do toolkit entram marcados.
+
+O toolkit precisa ficar num clone Git, porque o hook de atualização faz `git fetch` na `main`. Por isso o assistente clona em vez de rodar a partir do cache do npm.
+
+A partir das fontes neutras, são gerados os arquivos no formato de cada agente:
 
 | Fonte | Claude Code | Codex |
 |---|---|---|
@@ -38,22 +55,28 @@ Escolha Claude Code, Codex ou ambos (ou passe `claude`, `codex` ou `ambos` como 
 | Hook de atualização | `.claude/settings.json` | `.codex/config.toml` |
 | Plugin [ponytail](https://github.com/DietrichGebert/ponytail) | `.claude/settings.json` | não disponível (o Codex não tem plugins) |
 
-Os arquivos gerados ficam fora do Git; edite sempre as fontes. Rodar de novo com outra escolha remove o que foi gerado para o agente não escolhido. Requer `python3`.
+Os arquivos gerados ficam fora do Git; edite sempre as fontes. Instalar de novo com outra escolha remove o que foi gerado para o agente não escolhido.
 
 Configurações próprias são preservadas:
-- **JSON:** em `.claude/settings.json` e `.mcp.json`, o script inclui ou retira só o hook, o MCP e o plugin do toolkit; seus hooks, permissões, plugins e outros MCPs continuam lá.
+- **JSON:** em `.claude/settings.json` e `.mcp.json`, o instalador inclui ou retira só o hook, o MCP e o plugin do toolkit. Seus hooks, permissões, plugins e outros MCPs continuam lá.
+- **Arquivos não gerados pelo toolkit:** são copiados para `.toolkit-backups/<data>/` antes de serem substituídos. Isso vale para um `.codex/config.toml` seu ou para uma pasta com o nome de uma skill.
+- **JSON inválido:** se um dos JSON estiver inválido, o instalador para sem alterar nada.
 
 O ponytail orienta o Claude Code a escolher a solução mais simples que funcione. Na primeira sessão na pasta do toolkit, o Claude Code pede para confiar no marketplace e instalar o plugin. As regras de validação do `AGENTS.md` continuam valendo.
-- **Arquivos não gerados pelo toolkit:** são copiados para `.toolkit-backups/<data>/` antes de serem substituídos. Isso vale para um `.codex/config.toml` seu ou para uma pasta com o nome de uma skill.
-- **JSON inválido:** se um dos JSON estiver inválido, o script para sem alterar nada.
 
-Opções:
+### Sem perguntas
+
+Dentro do toolkit, `instalar.sh` chama o mesmo instalador sem o assistente:
 
 | Comando | O que faz |
 |---|---|
+| `bash instalar.sh ambos` | Instala para `claude`, `codex` ou `ambos`, mantendo os itens que ficaram de fora na instalação anterior |
+| `bash instalar.sh claude --sem=ponytail,context7` | Instala deixando itens de fora (ids: `skill:<nome>`, `agente:<nome>`, `context7`, `atualizacao`, `ponytail`) |
 | `bash instalar.sh ambos --simular` | Mostra o que seria criado, alterado ou removido, sem escrever nada |
-| `bash instalar.sh --verificar` | Confere CLIs, arquivos gerados, links, confiança do projeto no Codex e repositórios sem perfil, sem alterar nada |
+| `bash instalar.sh --verificar` | Confere CLIs, arquivos gerados, confiança do projeto no Codex e repositórios sem perfil, sem alterar nada |
 | `bash instalar.sh --atualizar` | Regera para os agentes já instalados (usado pelo hook de atualização) |
+
+Para desenvolver o instalador, rode `npm install` e `npm test` (testes numa cópia temporária do toolkit). O código fica em `bin/` (assistente) e `lib/nucleo.mjs` (instalação, sem dependências).
 
 O Codex só carrega `.codex/config.toml` (MCP, hook e agentes) quando o projeto está marcado como confiável e pode pedir aprovação do hook na primeira execução.
 
@@ -64,7 +87,7 @@ Em vez de rodar o script, abra o Claude Code ou o Codex na pasta do toolkit e pe
 Instruções para o agente:
 
 1. **Detecte o ambiente sem alterar nada.**
-   - Veja quais CLIs estão instaladas (`command -v claude codex python3`).
+   - Veja quais CLIs estão instaladas (`command -v claude codex node git`).
    - Se `.toolkit-instalado` existir, rode `bash instalar.sh --verificar`.
 2. **Proponha um plano e aguarde a confirmação.**
    - Escolha `claude`, `codex` ou `ambos` com base nas CLIs encontradas.
