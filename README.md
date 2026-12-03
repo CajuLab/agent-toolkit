@@ -37,7 +37,48 @@ Escolha Claude Code, Codex ou ambos (ou passe `claude`, `codex` ou `ambos` como 
 | MCP Context7 | `.mcp.json` | `.codex/config.toml` |
 | Hook de atualização | `.claude/settings.json` | `.codex/config.toml` |
 
-Os arquivos gerados ficam fora do Git; edite sempre as fontes. Rodar de novo com outra escolha remove o que foi gerado para o agente não escolhido. O Codex só carrega `.codex/config.toml` (MCP, hook e agentes) quando o projeto está marcado como confiável e pode pedir aprovação do hook na primeira execução.
+Os arquivos gerados ficam fora do Git; edite sempre as fontes. Rodar de novo com outra escolha remove o que foi gerado para o agente não escolhido. Requer `python3`.
+
+Configurações próprias são preservadas:
+- **JSON:** em `.claude/settings.json` e `.mcp.json`, o script inclui ou retira só o hook e o MCP do toolkit; seus hooks, permissões e outros MCPs continuam lá.
+- **Arquivos não gerados pelo toolkit:** são copiados para `.toolkit-backups/<data>/` antes de serem substituídos. Isso vale para um `.codex/config.toml` seu ou para uma pasta com o nome de uma skill.
+- **JSON inválido:** se um dos JSON estiver inválido, o script para sem alterar nada.
+
+Opções:
+
+| Comando | O que faz |
+|---|---|
+| `bash instalar.sh ambos --simular` | Mostra o que seria criado, alterado ou removido, sem escrever nada |
+| `bash instalar.sh --verificar` | Confere CLIs, arquivos gerados, links, confiança do projeto no Codex e repositórios sem perfil, sem alterar nada |
+| `bash instalar.sh --atualizar` | Regera para os agentes já instalados (usado pelo hook de atualização) |
+
+O Codex só carrega `.codex/config.toml` (MCP, hook e agentes) quando o projeto está marcado como confiável e pode pedir aprovação do hook na primeira execução.
+
+### Instalação pela IA
+
+Em vez de rodar o script, abra o Claude Code ou o Codex na pasta do toolkit e peça: **“Leia a seção Instalação pela IA do README e configure o toolkit.”**
+
+Instruções para o agente:
+
+1. **Detecte o ambiente sem alterar nada.**
+   - Veja quais CLIs estão instaladas (`command -v claude codex python3`).
+   - Se `.toolkit-instalado` existir, rode `bash instalar.sh --verificar`.
+2. **Proponha um plano e aguarde a confirmação.**
+   - Escolha `claude`, `codex` ou `ambos` com base nas CLIs encontradas.
+   - Rode `bash instalar.sh <escolha> --simular` e mostre o resultado: arquivos criados, alterados, removidos e com backup.
+   - Liste o que ficará pendente com o usuário.
+
+   Não instale nada antes da resposta.
+3. **Aplique somente pelo script.** Rode `bash instalar.sh <escolha>`. Não escreva à mão os arquivos que o script gera.
+4. **Verifique.** Rode `bash instalar.sh --verificar` e mostre o resultado, incluindo a pasta de backups, se houver.
+5. **Informe o que fica com o usuário.**
+   - Marcar o projeto como confiável no Codex.
+   - Aprovar o hook na primeira execução.
+   - Reiniciar a sessão para carregar hooks, skills e agentes.
+   - Clonar os repositórios que faltarem em `~/repositorios/<slug>/`.
+   - Instalar ou autenticar as CLIs ausentes.
+
+Limites: não instale nem autentique CLIs, não altere configuração global (`~/.claude/`, `~/.codex/`), não clone repositórios e não faça commit.
 
 ## Iniciar uma sessão
 
