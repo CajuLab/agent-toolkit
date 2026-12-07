@@ -1,18 +1,35 @@
 # Arquitetura compartilhada
 
-Padrão para funcionalidades novas nas APIs Laravel e nas aplicações Web Vue dos municípios. Leia junto com [as regras da API](api.md), [as regras da Web](web.md), conforme o escopo, e com `municipios/<municipio>.md`.
+Padrão para funcionalidades novas nas APIs Laravel e nas aplicações Web Vue dos municípios. Leia junto com [as regras da API](api.md), [as regras da Web](web.md), conforme o escopo, e com `municipios/<municipio>/perfil.md`.
 
 Esta doc define responsabilidades das camadas, contexto escolar, consistência e contratos entre API e Web. Leia antes de planejar, implementar ou revisar código da API e ao criar módulos ou mudar camadas na Web. Detalhes de implementação, comandos e validação ficam nas regras de cada lado. Particularidades municipais prevalecem sobre a organização genérica, mantendo autorização e isolamento dos dados.
 
 ## Fluxo de uma funcionalidade
 
-```text
-Web: página → service HTTP → API
-API: rota e autorização → FormRequest + controller → Action → models/banco
-                                                    ↓
-                                       Service, quando houver orquestração
-Web: resposta → service HTTP → estado da página/componentes
+```mermaid
+flowchart TB
+    subgraph WebEnvio["Web · Envio"]
+        Pagina["Página"] --> Cliente["Service HTTP"]
+    end
+
+    subgraph API["API"]
+        Rota["Rota e autorização"] --> Validacao["FormRequest"]
+        Validacao --> Controller["Controller"]
+        Controller -->|Caso de uso simples| Acao["Action"]
+        Controller -->|Quando houver orquestração| Servico["Service"]
+        Servico -->|Reutiliza quando aplicável| Acao
+        Acao --> Banco[("Models e banco de dados")]
+    end
+
+    subgraph WebRetorno["Web · Retorno"]
+        Retorno["Service HTTP"] --> Estado["Estado da página e dos componentes"]
+    end
+
+    Cliente --> Rota
+    Controller -.->|Resposta HTTP| Retorno
 ```
+
+As setas contínuas mostram a execução da requisição e a atualização da tela. A seta tracejada mostra a resposta HTTP do Controller para a Web após o caso de uso.
 
 O controller chama uma Action quando a operação é um caso de uso simples. Quando o caso de uso coordena várias operações ou integrações, pode chamar um Service que organiza esse fluxo e reutiliza Actions. Evite dependências circulares entre Actions e Services.
 
@@ -71,4 +88,19 @@ Registre as particularidades dos contratos no perfil municipal e use referência
 - Em ajuste pontual, mantenha o estilo do arquivo. Lógica nova relevante pode ir para uma Action ou componente próprio, sem reorganizar todo o módulo.
 - Refatoração ampla exige escopo explícito. Preserve variantes municipais e registre problemas fora do pedido como pendências.
 - Para validar, siga [banco e testes da API](api.md#banco-e-testes) e [comandos e validação da Web](web.md#comandos-e-validação), conforme o escopo e o ambiente do município. Não introduza infraestrutura de testes ausente no projeto.
-- Particularidades e decisões municipais ficam no perfil `municipios/<municipio>.md`. Documentação extra e ADRs só são criadas quando solicitadas. Responsabilidades das camadas e contratos compartilhados ficam nesta doc; implementação, comandos e armadilhas ficam em `docs/api.md` e `docs/web.md`.
+- Particularidades do checkout ficam no perfil `municipios/<municipio>/perfil.md`. Responsabilidades das camadas e contratos compartilhados ficam nesta doc; implementação, comandos e armadilhas ficam em `docs/api.md` e `docs/web.md`.
+
+## Registros de decisão de arquitetura (ADRs)
+
+Um ADR registra uma decisão com efeito duradouro sobre arquitetura, dependências centrais, contratos entre módulos ou operação. Use um registro por decisão. Vários tickets ou PRs podem referenciar o mesmo ADR, inclusive quando a tarefa aplica uma decisão existente. Correções pontuais ficam documentadas no ticket ou PR.
+
+Os caminhos são relativos à raiz do Toolkit:
+
+- `docs/adr/` guarda decisões sobre o Toolkit ou compartilhadas entre municípios.
+- `municipios/<slug>/docs/adr/` guarda decisões específicas do município, inclusive as que afetam só a API ou só a Web. Use o slug exato do perfil `municipios/<slug>/perfil.md`.
+
+Antes de planejar, implementar ou revisar uma mudança de arquitetura, consulte os ADRs relevantes em `docs/adr/` e também na pasta do município confirmado, quando existir. Confira o status e o escopo de cada decisão. Na proposta inicial ou no resultado da revisão, cite os ADRs aplicáveis ou diga que a consulta não encontrou registros relevantes. Se houver conflito com uma decisão vigente, explique o impacto. Se houver dúvida sobre qual decisão se aplica, siga a seção Dúvidas do `AGENTS.md` antes de prosseguir com a parte afetada.
+
+Se houver uma nova decisão com efeito duradouro, sugira o registro na própria proposta ou revisão e diga qual decisão seria registrada e por quê. Faça isso antes de pedir aprovação para implementar. Se a implementação estiver no escopo e depender de informações já identificadas, como o número do ticket, reúna essas pendências no mesmo pedido de confirmação.
+
+Crie o registro somente quando solicitado, seguindo o [modelo de ADR](adr/modelo.md). Quando uma decisão aceita for substituída, mantenha o registro anterior, marque-o como substituído e vincule as duas decisões.
