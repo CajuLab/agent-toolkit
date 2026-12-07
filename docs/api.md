@@ -1,6 +1,6 @@
 # API: padrões compartilhados
 
-Leia junto com `municipios/<municipio>.md`. As APIs usam Laravel com bootstrap clássico, Kernel, Handler e RouteServiceProvider. Preserve esses mecanismos e os de autorização e tratamento de erros; não os migre como efeito colateral de uma funcionalidade. PHP, versão do framework, runner e integrações vêm do perfil; confirme o checkout e a versão instalada antes de usar uma API de biblioteca.
+Leia junto com `municipios/<municipio>/perfil.md`. As APIs usam Laravel com bootstrap clássico, Kernel, Handler e RouteServiceProvider. Preserve esses mecanismos e os de autorização e tratamento de erros; não os migre como efeito colateral de uma funcionalidade. PHP, versão do framework, runner e integrações vêm do perfil; confirme o checkout e a versão instalada antes de usar uma API de biblioteca.
 
 Antes de planejar, implementar ou revisar código da API, leia também [a arquitetura compartilhada](arquitetura.md). Ela define responsabilidades das camadas, contexto escolar, transações, contratos entre API e Web e limites de alteração do legado. Este documento detalha implementação PHP/Laravel, desempenho, permissões, banco e testes.
 

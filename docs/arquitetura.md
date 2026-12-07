@@ -1,6 +1,6 @@
 # Arquitetura compartilhada
 
-Padrão para funcionalidades novas nas APIs Laravel e nas aplicações Web Vue dos municípios. Leia junto com [as regras da API](api.md), [as regras da Web](web.md), conforme o escopo, e com `municipios/<municipio>.md`.
+Padrão para funcionalidades novas nas APIs Laravel e nas aplicações Web Vue dos municípios. Leia junto com [as regras da API](api.md), [as regras da Web](web.md), conforme o escopo, e com `municipios/<municipio>/perfil.md`.
 
 Esta doc define responsabilidades das camadas, contexto escolar, consistência e contratos entre API e Web. Leia antes de planejar, implementar ou revisar código da API e ao criar módulos ou mudar camadas na Web. Detalhes de implementação, comandos e validação ficam nas regras de cada lado. Particularidades municipais prevalecem sobre a organização genérica, mantendo autorização e isolamento dos dados.
 
@@ -71,4 +71,4 @@ Registre as particularidades dos contratos no perfil municipal e use referência
 - Em ajuste pontual, mantenha o estilo do arquivo. Lógica nova relevante pode ir para uma Action ou componente próprio, sem reorganizar todo o módulo.
 - Refatoração ampla exige escopo explícito. Preserve variantes municipais e registre problemas fora do pedido como pendências.
 - Para validar, siga [banco e testes da API](api.md#banco-e-testes) e [comandos e validação da Web](web.md#comandos-e-validação), conforme o escopo e o ambiente do município. Não introduza infraestrutura de testes ausente no projeto.
-- Particularidades e decisões municipais ficam no perfil `municipios/<municipio>.md`. Documentação extra e ADRs só são criadas quando solicitadas. Responsabilidades das camadas e contratos compartilhados ficam nesta doc; implementação, comandos e armadilhas ficam em `docs/api.md` e `docs/web.md`.
+- Particularidades e decisões municipais ficam no perfil `municipios/<municipio>/perfil.md`. Documentação extra e ADRs só são criadas quando solicitadas. Responsabilidades das camadas e contratos compartilhados ficam nesta doc; implementação, comandos e armadilhas ficam em `docs/api.md` e `docs/web.md`.

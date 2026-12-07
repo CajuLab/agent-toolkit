@@ -104,6 +104,26 @@ try {
     assert.ok(!verificar(raiz).some((i) => i.grupo === 'Arquivos gerados' && i.estado === 'falha'));
   });
 
+  teste('verificar descobre o perfil dentro da pasta municipal', () => {
+    const pastaPessoal = abs('pasta-pessoal-teste');
+    fs.mkdirSync(path.join(pastaPessoal, 'repositorios', 'araioses', 'araioses-api'), { recursive: true });
+    escrever('municipios/sem-perfil/docs/adr/.gitkeep', '');
+    fs.mkdirSync(path.join(pastaPessoal, 'repositorios', 'sem-perfil'), { recursive: true });
+
+    const caminhoPessoalOriginal = os.homedir;
+    os.homedir = () => pastaPessoal;
+    try {
+      const avisos = verificar(raiz)
+        .filter((item) => item.grupo === 'Repositórios' && item.estado === 'aviso')
+        .map((item) => item.texto);
+      assert.ok(!avisos.some((texto) => texto.startsWith('araioses:')));
+      assert.ok(avisos.includes('guaribas: perfil sem repositório local'));
+      assert.ok(avisos.includes('sem-perfil: repositório sem perfil em municipios/'));
+    } finally {
+      os.homedir = caminhoPessoalOriginal;
+    }
+  });
+
   teste('instalar.sh --atualizar regera e --simular não escreve', () => {
     fs.rmSync(abs('.claude/agents/revisor.md'));
     const sim = execFileSync('bash', [abs('instalar.sh'), 'ambos', '--simular'], { cwd: raiz, encoding: 'utf8' });

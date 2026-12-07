@@ -1,6 +1,6 @@
 # Web: padrões compartilhados
 
-Leia junto com `municipios/<municipio>.md`. Base: Vue 2, Vuetify 2, Vuex 3, Vue Router 3, vee-validate 3 e Vue CLI 4. Os manifests analisados declaram Vue `^2.6.11`; confirme a instalação antes de usar recursos de 2.7. Não use APIs de Vue/Vuetify 3.
+Leia junto com `municipios/<municipio>/perfil.md`. Base: Vue 2, Vuetify 2, Vuex 3, Vue Router 3, vee-validate 3 e Vue CLI 4. Os manifests analisados declaram Vue `^2.6.11`; confirme a instalação antes de usar recursos de 2.7. Não use APIs de Vue/Vuetify 3.
 
 Antes de planejar, implementar ou revisar um módulo novo, criar camadas ou mudar suas responsabilidades, leia [a arquitetura compartilhada](arquitetura.md).
 

@@ -6,11 +6,11 @@ Sistemas municipais de gestão escolar, com uma API Laravel e uma aplicação We
 
 - **API:** PHP/Laravel; código em `app/`, endpoints em `routes/`, migrations e seeders em `database/`, testes em `tests/`.
 - **Web:** JavaScript, Vue 2, Vuetify 2 e Vue CLI; código em `src/`, páginas em `src/Pages/`, componentes em `src/components/` e acesso HTTP em `src/Services/`.
-- Versões, comandos específicos e particularidades são descritos em `municipios/<municipio>.md`. Confirme o checkout, os manifests e a instalação efetiva antes de usar essas referências.
+- Versões, comandos específicos e particularidades são descritos em `municipios/<municipio>/perfil.md`. Confirme o checkout, os manifests e a instalação efetiva antes de usar essas referências.
 
 ## Município e repositórios
 
-- Use o município informado pelo usuário e leia `municipios/<municipio>.md`. Sem município escolhido, apresente os perfis disponíveis e aguarde a escolha antes de planejar, revisar ou alterar a aplicação, mesmo havendo apenas um perfil. Não escolha por semelhança, pelo diretório ou por configuração antiga.
+- Use o município informado pelo usuário e leia `municipios/<municipio>/perfil.md`. Sem município escolhido, apresente os perfis disponíveis e aguarde a escolha antes de planejar, revisar ou alterar a aplicação, mesmo havendo apenas um perfil. Não escolha por semelhança, pelo diretório ou por configuração antiga.
 - Caminhos informados explicitamente na conversa têm prioridade. Confira sua existência e as raízes Git.
 - Após a escolha, procure em `~/repositorios/<municipio>/<municipio>-api` e `~/repositorios/<municipio>/<municipio>-web`. O slug do perfil é idêntico ao nome da pasta, com ou sem hífen (ex.: `luis-correia`, `morrocabecanotempo`); não normalize.
 - Valide a raiz Git e o manifest de cada lado necessário (`composer.json` na API, `package.json` na Web). Informe os caminhos encontrados e prossiga sem pedir confirmação.
@@ -37,8 +37,8 @@ Execute comandos na raiz do repo resolvido. Antes de editar, confira `git -C <re
 
 ### Leituras obrigatórias
 
-- **Vai mexer na API?** Antes de planejar, implementar, corrigir ou revisar código da API, leia [docs/api.md](docs/api.md) e o perfil `municipios/<municipio>.md`.
-- **Vai mexer na Web?** Antes de planejar, implementar, corrigir ou revisar código da Web, leia [docs/web.md](docs/web.md) e o perfil `municipios/<municipio>.md`.
+- **Vai mexer na API?** Antes de planejar, implementar, corrigir ou revisar código da API, leia [docs/api.md](docs/api.md) e o perfil `municipios/<municipio>/perfil.md`.
+- **Vai mexer na Web?** Antes de planejar, implementar, corrigir ou revisar código da Web, leia [docs/web.md](docs/web.md) e o perfil `municipios/<municipio>/perfil.md`.
 - **A tarefa envolve API e Web?** Leia ambas as docs e o perfil municipal; defina o contrato na API antes de implementar o consumo na Web.
 - **Vai criar um módulo ou mudar as camadas?** Antes de planejar, implementar ou revisar módulo novo, criar camadas ou mudar responsabilidades entre elas, leia também [docs/arquitetura.md](docs/arquitetura.md).
 

@@ -10,9 +10,8 @@ agent-toolkit/
 │   ├── api.md             # padrões compartilhados da API
 │   └── web.md             # padrões compartilhados da Web
 ├── municipios/
-│   ├── guaribas.md        # um arquivo curto por município
-│   ├── vera-mendes.md
-│   └── ...
+│   └── <slug>/
+│       └── perfil.md      # perfil municipal
 ├── skills/                # skills (fonte única para Claude e Codex)
 ├── agentes/               # agentes, como o revisor (fonte única)
 ├── bin/, lib/            # instalador (npx github:RegisJrdev/agent-toolkit)
@@ -110,9 +109,9 @@ Limites: não instale nem autentique CLIs, não altere configuração global (`~
 
 O toolkit fica fora dos repositórios de aplicação. Inicie a sessão nesta pasta para carregar suas instruções, skills e agentes. Ao abrir diretamente uma API ou Web, não presuma que estas instruções foram carregadas; forneça o `AGENTS.md` antes de trabalhar.
 
-Informe o município na conversa, por exemplo: **“No município Guaribas, ajuste o relatório de planejamento semestral.”** Ele consulta [o perfil de Guaribas](municipios/guaribas.md), [as regras de API](docs/api.md) e os arquivos indicados.
+Informe o município na conversa, por exemplo: **“No município Guaribas, ajuste o relatório de planejamento semestral.”** Ele consulta [o perfil de Guaribas](municipios/guaribas/perfil.md), [as regras de API](docs/api.md) e os arquivos indicados.
 
-Se não informar o município, o agente apresenta os perfis disponíveis em `municipios/*.md` e pergunta qual deseja usar antes de trabalhar na API ou na Web. Usa um seletor quando a ferramenta oferecer esse recurso; caso contrário, pergunta no chat. Mesmo com apenas uma opção, aguarda sua escolha.
+Se não informar o município, o agente apresenta os perfis disponíveis em `municipios/*/perfil.md` e pergunta qual deseja usar antes de trabalhar na API ou na Web. Usa um seletor quando a ferramenta oferecer esse recurso; caso contrário, pergunta no chat. Mesmo com apenas uma opção, aguarda sua escolha.
 
 A escolha vale durante a sessão e pode ser trocada pela conversa. Dois chats podem trabalhar em municípios diferentes. Cada nova sessão faz sua própria escolha, sem executar script nem gerar arquivo local. Tarefas gerais no toolkit não exigem município.
 
@@ -142,9 +141,9 @@ Os caminhos valem durante a sessão. As permissões de acesso continuam sendo co
 
 ## O que vai em cada perfil
 
-Caminhos de referência dos checkouts analisados, versões declaradas, ferramentas/comandos que variam, particularidades e referências ao código. Cada município mantém um único arquivo `municipios/<slug>.md`, incluindo [Vera Mendes](municipios/vera-mendes.md). O perfil descreve o checkout analisado; confirme diferenças quando mudar de revisão. Documentação extra e ADRs só são criadas quando solicitadas.
+Caminhos de referência dos checkouts analisados, versões declaradas, ferramentas/comandos que variam, particularidades e referências ao código. Cada município mantém um único arquivo `municipios/<slug>/perfil.md`, incluindo [Vera Mendes](municipios/vera-mendes/perfil.md). O perfil descreve o checkout analisado; confirme diferenças quando mudar de revisão. Documentação extra e ADRs só são criadas quando solicitadas.
 
-Para adicionar um município, crie `municipios/<slug>.md` seguindo um perfil existente. Mantenha seus repositórios em `~/repositorios/<slug>/<slug>-api` e `~/repositorios/<slug>/<slug>-web`. Não copie o toolkit.
+Para adicionar um município, crie `municipios/<slug>/perfil.md` seguindo um perfil existente. Mantenha seus repositórios em `~/repositorios/<slug>/<slug>-api` e `~/repositorios/<slug>/<slug>-web`. Não copie o toolkit.
 
 ## Agente revisor opcional
 
@@ -166,7 +165,7 @@ A leitura das regras e a atualização da documentação são orientadas pelo `A
 
 O `AGENTS.md` orienta o desenvolvimento dos projetos ePublic: visão geral, localização dos repos, comandos, validação e workflow. Este README explica como usar e manter a instalação compartilhada.
 
-Mantenha os padrões comuns em `docs/api.md`, `docs/web.md` e `docs/arquitetura.md`. Cada município tem um único perfil em `municipios/<slug>.md`, sem repetir regras comuns. Não crie pastas municipais, documentação extra ou ADRs sem solicitação. Mudanças relevantes nas instruções devem atualizar o arquivo correspondente na mesma tarefa.
+Mantenha os padrões comuns em `docs/api.md`, `docs/web.md` e `docs/arquitetura.md`. Cada município tem um único perfil em `municipios/<slug>/perfil.md`, sem repetir regras comuns. Não crie pastas municipais, documentação extra ou ADRs sem solicitação. Mudanças relevantes nas instruções devem atualizar o arquivo correspondente na mesma tarefa.
 
 ## Atualização automática
 
