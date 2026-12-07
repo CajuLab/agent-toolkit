@@ -71,4 +71,19 @@ Registre as particularidades dos contratos no perfil municipal e use referência
 - Em ajuste pontual, mantenha o estilo do arquivo. Lógica nova relevante pode ir para uma Action ou componente próprio, sem reorganizar todo o módulo.
 - Refatoração ampla exige escopo explícito. Preserve variantes municipais e registre problemas fora do pedido como pendências.
 - Para validar, siga [banco e testes da API](api.md#banco-e-testes) e [comandos e validação da Web](web.md#comandos-e-validação), conforme o escopo e o ambiente do município. Não introduza infraestrutura de testes ausente no projeto.
-- Particularidades e decisões municipais ficam no perfil `municipios/<municipio>/perfil.md`. Documentação extra e ADRs só são criadas quando solicitadas. Responsabilidades das camadas e contratos compartilhados ficam nesta doc; implementação, comandos e armadilhas ficam em `docs/api.md` e `docs/web.md`.
+- Particularidades do checkout ficam no perfil `municipios/<municipio>/perfil.md`. Responsabilidades das camadas e contratos compartilhados ficam nesta doc; implementação, comandos e armadilhas ficam em `docs/api.md` e `docs/web.md`.
+
+## Registros de decisão de arquitetura (ADRs)
+
+Um ADR registra uma decisão com efeito duradouro sobre arquitetura, dependências centrais, contratos entre módulos ou operação. Use um registro por decisão. Vários tickets ou PRs podem referenciar o mesmo ADR, inclusive quando a tarefa aplica uma decisão existente. Correções pontuais ficam documentadas no ticket ou PR.
+
+Os caminhos são relativos à raiz do Toolkit:
+
+- `docs/adr/` guarda decisões sobre o Toolkit ou compartilhadas entre municípios.
+- `municipios/<slug>/docs/adr/` guarda decisões específicas do município, inclusive as que afetam só a API ou só a Web. Use o slug exato do perfil `municipios/<slug>/perfil.md`.
+
+Antes de planejar, implementar ou revisar uma mudança de arquitetura, consulte os ADRs relevantes em `docs/adr/` e também na pasta do município confirmado, quando existir. Confira o status e o escopo de cada decisão. Na proposta inicial ou no resultado da revisão, cite os ADRs aplicáveis ou diga que a consulta não encontrou registros relevantes. Se houver conflito com uma decisão vigente, explique o impacto. Se houver dúvida sobre qual decisão se aplica, siga a seção Dúvidas do `AGENTS.md` antes de prosseguir com a parte afetada.
+
+Se houver uma nova decisão com efeito duradouro, sugira o registro na própria proposta ou revisão e diga qual decisão seria registrada e por quê. Faça isso antes de pedir aprovação para implementar. Se a implementação estiver no escopo e depender de informações já identificadas, como o número do ticket, reúna essas pendências no mesmo pedido de confirmação.
+
+Crie o registro somente quando solicitado, seguindo o [modelo de ADR](adr/modelo.md). Quando uma decisão aceita for substituída, mantenha o registro anterior, marque-o como substituído e vincule as duas decisões.

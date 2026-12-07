@@ -8,10 +8,12 @@ agent-toolkit/
 ├── docs/
 │   ├── arquitetura.md     # responsabilidades das camadas e integração API/Web
 │   ├── api.md             # padrões compartilhados da API
-│   └── web.md             # padrões compartilhados da Web
+│   ├── web.md             # padrões compartilhados da Web
+│   └── adr/               # modelo e decisões comuns
 ├── municipios/
 │   └── <slug>/
-│       └── perfil.md      # perfil municipal
+│       ├── perfil.md      # perfil municipal
+│       └── docs/adr/      # decisões municipais
 ├── skills/                # skills (fonte única para Claude e Codex)
 ├── agentes/               # agentes, como o revisor (fonte única)
 ├── bin/, lib/            # instalador (npx github:RegisJrdev/agent-toolkit)
@@ -139,11 +141,13 @@ Os caminhos valem durante a sessão. As permissões de acesso continuam sendo co
 
 [docs/arquitetura.md](docs/arquitetura.md) define responsabilidades de Controllers, FormRequests, Actions, Services, models, páginas, componentes e services HTTP. Também cobre contexto escolar, transações, contrato API/Web e evolução do legado. É lida ao planejar, implementar ou revisar módulos novos ou mudar responsabilidades entre camadas; particularidades ficam no perfil municipal.
 
+Os ADRs ficam versionados no Toolkit. Decisões comuns ficam em `docs/adr/` e decisões de um município em `municipios/<slug>/docs/adr/`, usando o slug do perfil. Consulte o [fluxo de ADRs](docs/arquitetura.md#registros-de-decisão-de-arquitetura-adrs) e use o [modelo](docs/adr/modelo.md) quando a criação de um registro for solicitada.
+
 ## O que vai em cada perfil
 
 Caminhos de referência dos checkouts analisados, versões declaradas, ferramentas/comandos que variam, particularidades e referências ao código. Cada município mantém um único arquivo `municipios/<slug>/perfil.md`, incluindo [Vera Mendes](municipios/vera-mendes/perfil.md). O perfil descreve o checkout analisado; confirme diferenças quando mudar de revisão. Documentação extra e ADRs só são criadas quando solicitadas.
 
-Para adicionar um município, crie `municipios/<slug>/perfil.md` seguindo um perfil existente. Mantenha seus repositórios em `~/repositorios/<slug>/<slug>-api` e `~/repositorios/<slug>/<slug>-web`. Não copie o toolkit.
+Para adicionar um município, crie `municipios/<slug>/perfil.md` seguindo um perfil existente e prepare `municipios/<slug>/docs/adr/` com um `.gitkeep` enquanto a pasta estiver vazia. Mantenha seus repositórios em `~/repositorios/<slug>/<slug>-api` e `~/repositorios/<slug>/<slug>-web`. Não copie o toolkit.
 
 ## Agente revisor opcional
 
@@ -165,7 +169,7 @@ A leitura das regras e a atualização da documentação são orientadas pelo `A
 
 O `AGENTS.md` orienta o desenvolvimento dos projetos ePublic: visão geral, localização dos repos, comandos, validação e workflow. Este README explica como usar e manter a instalação compartilhada.
 
-Mantenha os padrões comuns em `docs/api.md`, `docs/web.md` e `docs/arquitetura.md`. Cada município tem um único perfil em `municipios/<slug>/perfil.md`, sem repetir regras comuns. Não crie pastas municipais, documentação extra ou ADRs sem solicitação. Mudanças relevantes nas instruções devem atualizar o arquivo correspondente na mesma tarefa.
+Mantenha os padrões comuns em `docs/api.md`, `docs/web.md` e `docs/arquitetura.md`. Cada município tem um único perfil em `municipios/<slug>/perfil.md`, sem repetir regras comuns. Crie documentação extra ou ADRs somente quando solicitados. Mudanças relevantes nas instruções devem atualizar o arquivo correspondente na mesma tarefa.
 
 ## Atualização automática
 

@@ -41,6 +41,7 @@ Execute comandos na raiz do repo resolvido. Antes de editar, confira `git -C <re
 - **Vai mexer na Web?** Antes de planejar, implementar, corrigir ou revisar código da Web, leia [docs/web.md](docs/web.md) e o perfil `municipios/<municipio>/perfil.md`.
 - **A tarefa envolve API e Web?** Leia ambas as docs e o perfil municipal; defina o contrato na API antes de implementar o consumo na Web.
 - **Vai criar um módulo ou mudar as camadas?** Antes de planejar, implementar ou revisar módulo novo, criar camadas ou mudar responsabilidades entre elas, leia também [docs/arquitetura.md](docs/arquitetura.md).
+- **Vai tomar ou revisar uma decisão de arquitetura?** Consulte os [ADRs relevantes](docs/arquitetura.md#registros-de-decisão-de-arquitetura-adrs) antes de planejar, implementar ou revisar mudanças em arquitetura, dependências centrais ou contratos entre módulos. Na proposta inicial ou no resultado da revisão, informe o que encontrou e sugira um ADR se houver uma decisão nova com efeito duradouro, mesmo quando o pedido mencionar apenas a mudança técnica.
 
 Comandos, runners e validações de cada lado estão nessas docs e no perfil. Subagentes também devem ler o perfil municipal e as regras do lado em que atuam.
 
@@ -92,3 +93,4 @@ Para publicar, siga a skill [publicar-tarefa](skills/publicar-tarefa/SKILL.md): 
 - Antes de entregar, revise o diff e execute `git diff --check`. Se houver commit autorizado, conclua primeiro as verificações pertinentes acima.
 - Ao concluir, informe a causa identificada e suas evidências (em correções), a mudança, o comportamento validado e as pendências. Separe implementação de eficácia comprovada; sintaxe e lint não comprovam os critérios de aceitação. Liste comandos e resultados reais.
 - Ao implementar, atualize a documentação afetada pela mudança. Não crie documentação extra ou ADRs sem solicitação.
+- Quando o usuário solicitar um ADR municipal, escreva o arquivo Markdown em `municipios/<slug>/docs/adr/`, a partir da raiz do Toolkit. Use o slug exato do perfil confirmado e o [modelo de ADR](docs/adr/modelo.md). Para decisões comuns, use `docs/adr/`.
