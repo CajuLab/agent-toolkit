@@ -6,13 +6,30 @@ Esta doc define responsabilidades das camadas, contexto escolar, consistência e
 
 ## Fluxo de uma funcionalidade
 
-```text
-Web: página → service HTTP → API
-API: rota e autorização → FormRequest + controller → Action → models/banco
-                                                    ↓
-                                       Service, quando houver orquestração
-Web: resposta → service HTTP → estado da página/componentes
+```mermaid
+flowchart TB
+    subgraph WebEnvio["Web · Envio"]
+        Pagina["Página"] --> Cliente["Service HTTP"]
+    end
+
+    subgraph API["API"]
+        Rota["Rota e autorização"] --> Validacao["FormRequest"]
+        Validacao --> Controller["Controller"]
+        Controller -->|Caso de uso simples| Acao["Action"]
+        Controller -->|Quando houver orquestração| Servico["Service"]
+        Servico -->|Reutiliza quando aplicável| Acao
+        Acao --> Banco[("Models e banco de dados")]
+    end
+
+    subgraph WebRetorno["Web · Retorno"]
+        Retorno["Service HTTP"] --> Estado["Estado da página e dos componentes"]
+    end
+
+    Cliente --> Rota
+    Controller -.->|Resposta HTTP| Retorno
 ```
+
+As setas contínuas mostram a execução da requisição e a atualização da tela. A seta tracejada mostra a resposta HTTP do Controller para a Web após o caso de uso.
 
 O controller chama uma Action quando a operação é um caso de uso simples. Quando o caso de uso coordena várias operações ou integrações, pode chamar um Service que organiza esse fluxo e reutiliza Actions. Evite dependências circulares entre Actions e Services.
 
