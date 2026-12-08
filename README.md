@@ -31,17 +31,19 @@ npx github:RegisJrdev/agent-toolkit
 
 O assistente:
 1. Usa o checkout atual, se você estiver dentro do toolkit. Senão, pergunta onde instalar (sugere `~/agent-toolkit`) e clona o repositório lá.
-2. Pergunta para quais agentes instalar: Claude Code, Codex ou os dois. Já vêm marcados os que têm a CLI instalada.
-3. Pergunta o que instalar. Tudo vem marcado; desmarque o que não quiser:
+2. Pergunta em qual pasta estão os repositórios municipais. Sugere `~/repositorios` na primeira instalação e a pasta salva nas próximas.
+3. Pergunta para quais agentes instalar: Claude Code, Codex ou os dois. Já vêm marcados os que têm a CLI instalada.
+   - Para Claude Code, oferece ativar o Toolkit em sessões abertas fora do checkout. A opção começa desativada.
+4. Pergunta o que instalar. Tudo vem marcado; desmarque o que não quiser:
    - cada skill de `skills/`;
    - cada agente de `agentes/`;
    - o MCP Context7;
    - a atualização automática;
    - o plugin ponytail, só no Claude Code.
-4. Mostra o que vai ser criado, alterado ou removido e pede confirmação.
-5. Instala, verifica e mostra os próximos passos.
+5. Mostra a pasta dos repositórios e os arquivos a criar, alterar ou remover. Pede confirmação.
+6. Instala, verifica e mostra os próximos passos.
 
-A escolha fica registrada em `.toolkit-instalado`. Rodar o assistente de novo traz marcado o que está instalado, e a atualização automática respeita o que ficou de fora. Itens novos do toolkit entram marcados.
+A pasta e as escolhas de instalação ficam registradas localmente em `.toolkit-instalado`. A atualização automática preserva essas escolhas. Itens novos do toolkit entram marcados.
 
 O toolkit precisa ficar num clone Git, porque o hook de atualização faz `git fetch` na `main`. Por isso o assistente clona em vez de rodar a partir do cache do npm.
 
@@ -72,10 +74,14 @@ Dentro do toolkit, `instalar.sh` chama o mesmo instalador sem o assistente:
 | Comando | O que faz |
 |---|---|
 | `bash instalar.sh ambos` | Instala para `claude`, `codex` ou `ambos`, mantendo os itens que ficaram de fora na instalação anterior |
+| `bash instalar.sh ambos --repositorios="/caminho/Projetos Municipais"` | Instala e registra a pasta que contém os diretórios dos municípios |
 | `bash instalar.sh claude --sem=ponytail,context7` | Instala deixando itens de fora (ids: `skill:<nome>`, `agente:<nome>`, `context7`, `atualizacao`, `ponytail`) |
 | `bash instalar.sh ambos --simular` | Mostra o que seria criado, alterado ou removido, sem escrever nada |
 | `bash instalar.sh --verificar` | Confere CLIs, arquivos gerados, confiança do projeto no Codex e repositórios sem perfil, sem alterar nada |
 | `bash instalar.sh --atualizar` | Regera para os agentes já instalados (usado pelo hook de atualização) |
+| `bash instalar.sh --atualizar --repositorios="$HOME/projetos/municipios"` | Altera a pasta dos repositórios e mantém os agentes e itens selecionados |
+| `bash instalar.sh --atualizar --claude-global` | Ativa o uso em qualquer sessão do Claude Code. Requer uma instalação que inclua o Claude Code |
+| `bash instalar.sh --atualizar --sem-claude-global` | Retira o agente global e a referência deste checkout |
 
 Para desenvolver o instalador, rode `npm install` e `npm test` (testes numa cópia temporária do toolkit). O código fica em `bin/` (assistente) e `lib/nucleo.mjs` (instalação, sem dependências).
 
@@ -92,7 +98,9 @@ Instruções para o agente:
    - Se `.toolkit-instalado` existir, rode `bash instalar.sh --verificar`.
 2. **Proponha um plano e aguarde a confirmação.**
    - Escolha `claude`, `codex` ou `ambos` com base nas CLIs encontradas.
-   - Rode `bash instalar.sh <escolha> --simular` e mostre o resultado: arquivos criados, alterados, removidos e com backup.
+   - Se o usuário indicar outra pasta para os repositórios, passe `--repositorios="<caminho>"` na simulação e na aplicação.
+   - Se o usuário solicitar uso global no Claude Code, passe `--claude-global` na simulação e na aplicação. Mostre os caminhos do agente e do `CLAUDE.md` pessoal.
+   - Rode `bash instalar.sh <escolha> --simular` e mostre a pasta dos repositórios e os arquivos a criar, alterar, remover ou copiar para o backup.
    - Liste o que ficará pendente com o usuário.
 
    Não instale nada antes da resposta.
@@ -102,20 +110,26 @@ Instruções para o agente:
    - Marcar o projeto como confiável no Codex.
    - Aprovar o hook na primeira execução.
    - Reiniciar a sessão para carregar hooks, skills e agentes.
-   - Clonar os repositórios que faltarem em `~/repositorios/<slug>/`.
+   - Clonar os repositórios que faltarem em `<pasta-base>/<slug>/`.
    - Instalar ou autenticar as CLIs ausentes.
 
-Limites: não instale nem autentique CLIs, não altere configuração global (`~/.claude/`, `~/.codex/`), não clone repositórios e não faça commit.
+Limites: não instale nem autentique CLIs, não clone repositórios e não faça commit. Alterações globais exigem solicitação do usuário e se limitam ao agente ePublic e ao bloco que aponta para ele no `CLAUDE.md` pessoal.
 
 ## Iniciar uma sessão
 
-O toolkit fica fora dos repositórios de aplicação. Inicie a sessão nesta pasta para carregar suas instruções, skills e agentes. Ao abrir diretamente uma API ou Web, não presuma que estas instruções foram carregadas; forneça o `AGENTS.md` antes de trabalhar.
+O toolkit fica fora dos repositórios de aplicação. Inicie a sessão nesta pasta para carregar as instruções, skills e agentes do projeto. Para começar em outra pasta no Claude Code, use a [ativação global](#usar-em-qualquer-sessão-do-claude-code) ou informe o caminho do `AGENTS.md` na conversa.
 
 Informe o município na conversa, por exemplo: **“No município Guaribas, ajuste o relatório de planejamento semestral.”** Ele consulta [o perfil de Guaribas](municipios/guaribas/perfil.md), [as regras de API](docs/api.md) e os arquivos indicados.
 
 Se não informar o município, o agente apresenta os perfis disponíveis em `municipios/*/perfil.md` e pergunta qual deseja usar antes de trabalhar na API ou na Web. Usa um seletor quando a ferramenta oferecer esse recurso; caso contrário, pergunta no chat. Mesmo com apenas uma opção, aguarda sua escolha.
 
 A escolha vale durante a sessão e pode ser trocada pela conversa. Dois chats podem trabalhar em municípios diferentes. Cada nova sessão faz sua própria escolha, sem executar script nem gerar arquivo local. Tarefas gerais no toolkit não exigem município.
+
+### Usar em qualquer sessão do Claude Code
+
+Ative a opção no assistente do `npx` ou rode `bash instalar.sh ambos --claude-global`. O instalador cria `~/.claude/agents/epublic-toolkit.md` e registra o caminho absoluto desse agente em um bloco do `~/.claude/CLAUDE.md`, preservando as demais instruções. Se `CLAUDE_CONFIG_DIR` estiver definido, os dois arquivos ficam nesse diretório. Só um checkout fica associado ao agente global por vez. O comando `bash instalar.sh --verificar` mostra o estado da ativação.
+
+Abra uma nova sessão em qualquer pasta e peça **“Em Vera Mendes, analise o relatório de frequência.”** O bloco orienta o Claude a usar o agente `epublic-toolkit`. O agente lê o `AGENTS.md` do checkout escolhido e localiza os repositórios pela configuração desse Toolkit. As permissões de acesso do Claude continuam valendo. Skills, MCPs, plugins e hooks permanecem instalados no checkout do Toolkit.
 
 ## Acesso aos projetos
 
@@ -129,9 +143,11 @@ claude
 Informe o município na conversa, por exemplo: **“Vou trabalhar em Vera Mendes.”** O agente procura os projetos neste padrão:
 
 ```text
-~/repositorios/<municipio>/<municipio>-api
-~/repositorios/<municipio>/<municipio>-web
+<pasta-base>/<municipio>/<municipio>-api
+<pasta-base>/<municipio>/<municipio>-web
 ```
+
+O Toolkit usa a pasta-base configurada na instalação. Instalações antigas e checkouts sem configuração usam `~/repositorios`. O comando `bash instalar.sh --verificar` mostra o caminho configurado.
 
 O nome do município é o slug do perfil. O agente valida os diretórios necessários e continua; só pergunta se o caminho esperado não existir ou não estiver acessível. Não procura nomes alternativos nem outras pastas por conta própria. Um caminho informado explicitamente por você continua tendo prioridade.
 
@@ -147,7 +163,7 @@ Os ADRs ficam versionados no Toolkit. Decisões comuns ficam em `docs/adr/` e de
 
 Caminhos de referência dos checkouts analisados, versões declaradas, ferramentas/comandos que variam, particularidades e referências ao código. Cada município mantém um único arquivo `municipios/<slug>/perfil.md`, incluindo [Vera Mendes](municipios/vera-mendes/perfil.md). O perfil descreve o checkout analisado; confirme diferenças quando mudar de revisão. Documentação extra e ADRs só são criadas quando solicitadas.
 
-Para adicionar um município, crie `municipios/<slug>/perfil.md` seguindo um perfil existente e prepare `municipios/<slug>/docs/adr/` com um `.gitkeep` enquanto a pasta estiver vazia. Mantenha seus repositórios em `~/repositorios/<slug>/<slug>-api` e `~/repositorios/<slug>/<slug>-web`. Não copie o toolkit.
+Para adicionar um município, crie `municipios/<slug>/perfil.md` seguindo um perfil existente e prepare `municipios/<slug>/docs/adr/` com um `.gitkeep` enquanto a pasta estiver vazia. Mantenha seus repositórios em `<pasta-base>/<slug>/<slug>-api` e `<pasta-base>/<slug>/<slug>-web`. Não copie o toolkit.
 
 ## Agente revisor opcional
 
