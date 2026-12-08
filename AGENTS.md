@@ -12,9 +12,9 @@ Sistemas municipais de gestão escolar, com uma API Laravel e uma aplicação We
 
 - Use o município informado pelo usuário e leia `municipios/<municipio>/perfil.md`. Sem município escolhido, apresente os perfis disponíveis e aguarde a escolha antes de planejar, revisar ou alterar a aplicação, mesmo havendo apenas um perfil. Não escolha por semelhança, pelo diretório ou por configuração antiga.
 - Caminhos informados explicitamente na conversa têm prioridade. Confira sua existência e as raízes Git.
-- Após a escolha, procure em `~/repositorios/<municipio>/<municipio>-api` e `~/repositorios/<municipio>/<municipio>-web`. O slug do perfil é idêntico ao nome da pasta, com ou sem hífen (ex.: `luis-correia`, `morrocabecanotempo`); não normalize.
+- Após a escolha, procure o campo `repositorios` no JSON `.toolkit-instalado` da raiz do Toolkit. Use o caminho absoluto configurado como pasta-base e, se essa configuração estiver ausente, use `~/repositorios`. Procure `<pasta-base>/<municipio>/<municipio>-api` e `<pasta-base>/<municipio>/<municipio>-web`. O slug do perfil é idêntico ao nome da pasta, com ou sem hífen (ex.: `luis-correia`, `morrocabecanotempo`); não normalize.
 - Valide a raiz Git e o manifest de cada lado necessário (`composer.json` na API, `package.json` na Web). Informe os caminhos encontrados e prossiga sem pedir confirmação.
-- Se o caminho esperado não existir ou não estiver acessível, informe o impedimento e siga Dúvidas. Não procure fora de `~/repositorios` nem tente nomes alternativos.
+- Se o caminho esperado não existir ou não estiver acessível, informe o impedimento e siga Dúvidas. Sem um caminho explícito do usuário, limite a busca à pasta-base e aos nomes indicados.
 - Mantenha município e caminhos durante a sessão; ao trocar, leia o novo perfil. Cada nova sessão exige escolha própria. Alterações apenas nas regras comuns não exigem município.
 - Se `.toolkit-instalado` não existir na raiz do toolkit, avise o usuário para rodar `bash instalar.sh`: sem ele, skills, revisor, MCP e hook de atualização não são carregados. Skills e agentes ficam em `skills/` e `agentes/`; edite essas fontes, não os arquivos gerados.
 

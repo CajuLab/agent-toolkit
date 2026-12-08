@@ -6,6 +6,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { agentesDaEscolha, aplicar, lerMarcador, planejar as planejarNucleo, verificar } from '../lib/nucleo.mjs';
+import { planejarClaudeGlobal } from '../lib/claude-global.mjs';
 
 const origem = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const raiz = fs.mkdtempSync(path.join(os.tmpdir(), 'toolkit-teste-'));
@@ -14,6 +15,8 @@ for (const item of ['AGENTS.md', 'municipios', 'skills', 'agentes', 'lib', 'bin'
 }
 fs.mkdirSync(path.join(raiz, '.git'));
 const abs = (p) => path.join(raiz, p);
+const configClaudeAnterior = process.env.CLAUDE_CONFIG_DIR;
+process.env.CLAUDE_CONFIG_DIR = abs('config-claude-teste');
 const json = (p) => JSON.parse(fs.readFileSync(abs(p), 'utf8'));
 const escrever = (p, t) => { fs.mkdirSync(path.dirname(abs(p)), { recursive: true }); fs.writeFileSync(abs(p), t); };
 const inst = (escolha, sem = []) => ({ agentes: agentesDaEscolha(escolha), sem });
@@ -133,6 +136,108 @@ try {
     assert.ok(fs.existsSync(abs('.claude/agents/revisor.md')));
   });
 
+  teste('configura a pasta dos repositórios e preserva-a nas atualizações', () => {
+    const caminhoRelativo = 'Projetos Municipais';
+    const caminhoAbsoluto = fs.realpathSync(raiz) + path.sep + caminhoRelativo;
+    fs.mkdirSync(path.join(caminhoAbsoluto, 'araioses', 'araioses-api'), { recursive: true });
+    fs.mkdirSync(path.join(caminhoAbsoluto, 'sem-perfil'), { recursive: true });
+    const marcador = abs('.toolkit-instalado');
+    const anterior = fs.readFileSync(marcador, 'utf8');
+    const rodar = (...args) => execFileSync('bash', [abs('instalar.sh'), ...args], { cwd: raiz, encoding: 'utf8', stdio: 'pipe' });
+
+    try {
+      const opcao = `--repositorios=${caminhoRelativo}`;
+      assert.ok(rodar('ambos', opcao, '--simular').includes(caminhoAbsoluto));
+      assert.equal(fs.readFileSync(marcador, 'utf8'), anterior);
+
+      rodar('ambos', opcao);
+      assert.equal(lerMarcador(raiz).repositorios, caminhoAbsoluto);
+      const diagnostico = verificar(raiz).filter((item) => item.grupo === 'Repositórios');
+      assert.ok(diagnostico.some((item) => item.estado === 'ok' && item.texto.includes(caminhoAbsoluto)));
+      assert.ok(diagnostico.some((item) => item.texto.startsWith('sem-perfil:')));
+      assert.ok(!diagnostico.some((item) => item.texto.startsWith('araioses:')));
+
+      rodar('--atualizar');
+      rodar('ambos');
+      assert.equal(lerMarcador(raiz).repositorios, caminhoAbsoluto);
+      assert.throws(() => rodar('--atualizar', '--repositorios=AGENTS.md'), /precisa apontar para uma pasta/);
+      assert.equal(lerMarcador(raiz).repositorios, caminhoAbsoluto);
+
+      const ausente = path.join(fs.realpathSync(raiz), 'pasta-ausente');
+      rodar('--atualizar', `--repositorios=${ausente}`);
+      assert.equal(lerMarcador(raiz).repositorios, ausente);
+      assert.ok(verificar(raiz).some((item) => item.estado === 'falha' && item.texto === `pasta ${ausente} não encontrada`));
+    } finally {
+      fs.writeFileSync(marcador, anterior);
+    }
+  });
+
+  teste('ativação global do Claude preserva o arquivo pessoal e exige opção explícita', () => {
+    const global = abs('config-claude-teste/CLAUDE.md');
+    const agente = abs('config-claude-teste/agents/epublic-toolkit.md');
+    const existente = '# Regras pessoais\r\n\r\n<!-- setup-definitivo:start:exemplo -->\r\nOutra regra\r\n<!-- setup-definitivo:end:exemplo -->';
+    const caminhoRaiz = fs.realpathSync(raiz);
+    const rodar = (...args) => execFileSync('bash', [abs('instalar.sh'), ...args], { cwd: raiz, encoding: 'utf8', stdio: 'pipe' });
+    escrever('config-claude-teste/CLAUDE.md', existente);
+
+    rodar('ambos');
+    assert.equal(fs.readFileSync(global, 'utf8'), existente);
+    const simulacao = rodar('--atualizar', '--claude-global', '--simular');
+    assert.ok(simulacao.includes(global) && simulacao.includes(agente));
+    assert.ok(simulacao.indexOf(agente) < simulacao.indexOf(global));
+    assert.ok(!fs.existsSync(agente));
+    assert.equal(fs.readFileSync(global, 'utf8'), existente);
+
+    rodar('--atualizar', '--claude-global');
+    const comBloco = fs.readFileSync(global, 'utf8');
+    assert.ok(comBloco.startsWith(existente + '\r\n\r\n'));
+    assert.ok(comBloco.includes(`Raiz do Toolkit: ${JSON.stringify(caminhoRaiz)}`));
+    assert.match(comBloco, /Vera Mendes.*municipios\/\*\/perfil\.md/);
+    assert.ok(comBloco.includes(`Definição do agente: ${JSON.stringify(agente)}`));
+    const fonteAgente = fs.readFileSync(agente, 'utf8');
+    assert.match(fonteAgente, /^---\nname: epublic-toolkit\n/);
+    assert.match(fonteAgente, /Leia `AGENTS\.md`/);
+    assert.ok(fonteAgente.includes(JSON.stringify(caminhoRaiz)));
+    assert.ok(verificar(caminhoRaiz).some((item) => item.estado === 'ok' && item.texto.includes('uso global ativo')));
+    fs.unlinkSync(agente);
+    assert.ok(verificar(caminhoRaiz).some((item) => item.estado === 'aviso' && item.texto.includes('uso global incompleto')));
+    rodar('--atualizar', '--claude-global');
+    rodar('--atualizar');
+    assert.equal(fs.readFileSync(global, 'utf8'), comBloco);
+    assert.equal(fs.readFileSync(agente, 'utf8'), fonteAgente);
+
+    rodar('--atualizar', '--sem-claude-global');
+    assert.equal(fs.readFileSync(global, 'utf8'), existente);
+    assert.ok(!fs.existsSync(agente));
+    assert.throws(() => rodar('codex', '--claude-global'), /inclua o Claude Code/);
+
+    const pessoal = 'Agente pessoal da pessoa usuária.\n';
+    escrever('config-claude-teste/agents/epublic-toolkit.md', pessoal);
+    assert.throws(() => rodar('--atualizar', '--claude-global'), /Já existe um agente pessoal/);
+    assert.equal(fs.readFileSync(agente, 'utf8'), pessoal);
+    assert.equal(fs.readFileSync(global, 'utf8'), existente);
+    fs.unlinkSync(agente);
+  });
+
+  teste('ativação global protege o bloco de outro checkout e mudanças depois da prévia', () => {
+    const global = abs('config-claude-teste/CLAUDE.md');
+    const outro = abs('outro checkout');
+    planejarClaudeGlobal(outro, true).forEach((op) => op.aplicar());
+    const anterior = fs.readFileSync(global, 'utf8');
+    assert.deepEqual(planejarClaudeGlobal(raiz, false), []);
+
+    const plano = planejarClaudeGlobal(raiz, true);
+    fs.appendFileSync(global, '\r\nRegra nova');
+    assert.throws(() => plano.forEach((op) => op.aplicar()), /mudou desde a prévia/);
+    assert.equal(fs.readFileSync(global, 'utf8'), anterior + '\r\nRegra nova');
+    const novoPlano = planejarClaudeGlobal(raiz, true);
+    assert.ok(novoPlano.some((op) => op.detalhe.includes(outro)));
+    novoPlano.forEach((op) => op.aplicar());
+    const atualizado = fs.readFileSync(global, 'utf8');
+    assert.ok(atualizado.includes(JSON.stringify(raiz)) && atualizado.endsWith('Regra nova'));
+    assert.equal(atualizado.split('agent-toolkit:claude-global:inicio').length, 2);
+  });
+
   teste('atualiza instalação feita pelo instalar.sh antigo', () => {
     // O instalador antigo gerava o revisor.toml sem cabeçalho e o .mcp.json em formato compacto.
     fs.writeFileSync(abs('.codex/agents/revisor.toml'), 'name = "revisor"\n');
@@ -177,5 +282,7 @@ try {
 
   console.log(`\n${total} testes passaram.`);
 } finally {
+  if (configClaudeAnterior === undefined) delete process.env.CLAUDE_CONFIG_DIR;
+  else process.env.CLAUDE_CONFIG_DIR = configClaudeAnterior;
   fs.rmSync(raiz, { recursive: true, force: true });
 }

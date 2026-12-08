@@ -2,16 +2,18 @@
 // Instalador do agent-toolkit.
 //
 // Uso: npx github:RegisJrdev/agent-toolkit              (assistente interativo)
-//      bash instalar.sh [claude|codex|ambos] [--sem=ponytail,...] [--simular] (direto, sem perguntas)
-//      bash instalar.sh --atualizar                      (regera o que já está instalado)
+//      bash instalar.sh [claude|codex|ambos] [--sem=ponytail,...] [--repositorios=pasta] [--simular]
+//      bash instalar.sh --atualizar [--repositorios=pasta] (mantém as escolhas anteriores)
 //      bash instalar.sh --verificar                      (confere sem alterar nada)
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { consultarClaudeGlobal, planejarClaudeGlobal } from '../lib/claude-global.mjs';
 import {
-  NOMES_AGENTES, agentesDaEscolha, aplicar, catalogo, cliInstalada, descreverInstalacao, ehToolkit, lerMarcador, planejar, verificar,
+  NOMES_AGENTES, agentesDaEscolha, aplicar, catalogo, cliInstalada, descreverInstalacao, ehToolkit, lerMarcador,
+  pastaRepositorios, planejar, resolverPastaRepositorios, verificar,
 } from '../lib/nucleo.mjs';
 
 const REPO_URL = 'https://github.com/RegisJrdev/agent-toolkit.git';
@@ -19,21 +21,37 @@ const SIMBOLO = { criar: '+', alterar: '~', remover: '-', manter: '=' };
 const ICONE = { ok: '✓', falha: '✗', aviso: '·' };
 
 function uso() {
-  console.error('Uso: npx github:RegisJrdev/agent-toolkit | bash instalar.sh [claude|codex|ambos] [--sem=id,...] [--simular] | --atualizar | --verificar');
+  console.error('Uso: npx github:RegisJrdev/agent-toolkit | bash instalar.sh [claude|codex|ambos] [--sem=id,...] [--repositorios=pasta] [--simular] | --atualizar [--repositorios=pasta] | --verificar');
+  console.error('Use --claude-global ou --sem-claude-global na instalação ou atualização para configurar o uso em qualquer sessão.');
   process.exit(1);
 }
 
-const opcoes = { escolha: null, sem: null, simular: false, modo: 'instalar' };
+const opcoes = { escolha: null, sem: null, repositorios: null, claudeGlobal: null, simular: false, modo: 'instalar' };
 for (const arg of process.argv.slice(2)) {
   if (agentesDaEscolha(arg)) opcoes.escolha = arg;
   else if (arg.startsWith('--sem=')) opcoes.sem = arg.slice(6).split(',').filter(Boolean);
+  else if (arg.startsWith('--repositorios=')) opcoes.repositorios = arg.slice('--repositorios='.length);
+  else if (arg === '--claude-global') opcoes.claudeGlobal = true;
+  else if (arg === '--sem-claude-global') opcoes.claudeGlobal = false;
   else if (arg === '--simular') opcoes.simular = true;
   else if (arg === '--atualizar') opcoes.modo = 'atualizar';
   else if (arg === '--verificar') opcoes.modo = 'verificar';
   else uso();
 }
+if (opcoes.modo === 'verificar' && (opcoes.repositorios !== null || opcoes.claudeGlobal !== null)) uso();
 
-const descreverOp = (op) => `${SIMBOLO[op.tipo]} ${op.caminho}${op.backup ? ' (backup do atual)' : ''}`;
+const descreverOp = (op) => `${SIMBOLO[op.tipo]} ${op.caminho}${op.detalhe ? ` (${op.detalhe})` : ''}${op.backup ? ' (backup do atual)' : ''}`;
+
+function planejarInstalacao(raiz, instalacao, claudeGlobal) {
+  if (claudeGlobal === true && !instalacao.agentes.includes('claude')) {
+    throw new Error('Para usar --claude-global, inclua o Claude Code na instalação.');
+  }
+  const ops = planejar(raiz, instalacao);
+  if (claudeGlobal !== null) {
+    ops.push(...planejarClaudeGlobal(raiz, claudeGlobal));
+  }
+  return ops;
+}
 
 // Procura a raiz de um checkout do toolkit a partir de `dir`, subindo pastas.
 function acharToolkit(dir) {
@@ -69,11 +87,13 @@ function direto() {
     const ids = catalogo(raiz).map((i) => i.id);
     const desconhecidos = sem.filter((id) => !ids.includes(id));
     if (desconhecidos.length) { console.error(`Toolkit: itens desconhecidos em --sem: ${desconhecidos.join(', ')}. Disponíveis: ${ids.join(', ')}`); process.exit(1); }
-    instalacao = { agentes: agentesDaEscolha(opcoes.escolha), sem };
+    instalacao = { ...anterior, agentes: agentesDaEscolha(opcoes.escolha), sem };
   }
-  const ops = planejar(raiz, instalacao);
+  if (opcoes.repositorios !== null) instalacao.repositorios = resolverPastaRepositorios(opcoes.repositorios);
+  const ops = planejarInstalacao(raiz, instalacao, opcoes.claudeGlobal);
   const titulo = descreverInstalacao(instalacao);
   console.log(opcoes.simular ? `Simulação para ${titulo} (nada será escrito):` : `Instalando para ${titulo}:`);
+  console.log(`  Pasta dos repositórios: ${pastaRepositorios(instalacao)}`);
   for (const op of ops) console.log(`  ${descreverOp(op)}`);
   if (opcoes.simular) return;
   const backup = aplicar(raiz, instalacao, ops);
@@ -143,9 +163,21 @@ async function assistente() {
     }
   }
 
-  // 2. Para quais agentes (um ou os dois).
-  const tem = { claude: cliInstalada('claude'), codex: cliInstalada('codex') };
+  // 2. Pasta-base que contém as pastas dos municípios.
   const atual = lerMarcador(raiz);
+  const pastaAtual = pastaRepositorios(atual);
+  const caminho = opcoes.repositorios ?? sair(await p.text({
+    message: 'Em qual pasta estão os repositórios municipais?',
+    placeholder: pastaAtual,
+    defaultValue: pastaAtual,
+    validate(valor) {
+      try { resolverPastaRepositorios(valor || pastaAtual); } catch (e) { return e.message; }
+    },
+  }));
+  const repositorios = resolverPastaRepositorios(caminho);
+
+  // 3. Para quais agentes (um ou os dois).
+  const tem = { claude: cliInstalada('claude'), codex: cliInstalada('codex') };
   const sugeridos = atual ? atual.agentes : Object.keys(tem).filter((a) => tem[a]);
   const agentes = sair(await p.multiselect({
     message: `Para quais agentes de código? ${cor.dim('(espaço marca, enter confirma)')}`,
@@ -158,7 +190,19 @@ async function assistente() {
     })),
   }));
 
-  // 3. Quais itens do toolkit.
+  // A escolha global é independente dos itens instalados no checkout.
+  let claudeGlobal = opcoes.claudeGlobal;
+  if (claudeGlobal === null && agentes.includes('claude')) {
+    let jaAtivo = false;
+    try { jaAtivo = consultarClaudeGlobal().raiz === raiz; } catch (e) { p.log.warn(e.message); }
+    const ativar = sair(await p.confirm({
+      message: 'Usar o Toolkit em qualquer sessão do Claude Code?',
+      initialValue: jaAtivo,
+    }));
+    if (ativar || jaAtivo) claudeGlobal = ativar;
+  }
+
+  // 4. Quais itens do toolkit.
   const disponiveis = catalogo(raiz).filter((i) => !i.so || agentes.includes(i.so));
   const itens = sair(await p.multiselect({
     message: `O que instalar? ${cor.dim('(espaço marca, a marca todos, enter confirma)')}`,
@@ -172,37 +216,37 @@ async function assistente() {
   }));
   // Itens fora do catálogo exibido (ex.: ponytail sem Claude) mantêm a escolha anterior.
   const ocultos = catalogo(raiz).filter((i) => !disponiveis.includes(i) && atual && atual.sem.includes(i.id)).map((i) => i.id);
-  const instalacao = { agentes, sem: [...disponiveis.filter((i) => !itens.includes(i.id)).map((i) => i.id), ...ocultos] };
+  const instalacao = { agentes, sem: [...disponiveis.filter((i) => !itens.includes(i.id)).map((i) => i.id), ...ocultos], repositorios };
 
-  // 4. Plano e confirmação.
+  // 5. Plano e confirmação.
   let ops;
   try {
-    ops = planejar(raiz, instalacao);
+    ops = planejarInstalacao(raiz, instalacao, claudeGlobal);
   } catch (e) {
     p.cancel(e.message);
     process.exit(1);
   }
-  if (!ops.length) {
+  const vaiAplicar = ops.length > 0 || JSON.stringify(atual) !== JSON.stringify(instalacao);
+  if (!vaiAplicar) {
     p.log.success('Tudo já está instalado e em dia.');
   } else {
-    const linhas = ops.map((op) => {
+    const linhas = [`Pasta dos repositórios: ${repositorios}`, ...ops.map((op) => {
       const texto = descreverOp(op);
       return op.tipo === 'remover' ? cor.red(texto) : op.backup ? cor.yellow(texto) : op.tipo === 'criar' ? cor.green(texto) : texto;
-    });
+    })];
     p.note(linhas.join('\n'), 'O que vai mudar');
+    if (opcoes.simular) { p.outro('Simulação concluída.'); return; }
     if (ops.some((op) => op.backup)) p.log.warn('Itens marcados com backup são copiados para .toolkit-backups/ antes de mudar.');
     if (!sair(await p.confirm({ message: 'Aplicar?', initialValue: true }))) {
       p.cancel('Nada foi alterado.');
       process.exit(0);
     }
-  }
-  if (ops.length || JSON.stringify(atual) !== JSON.stringify(instalacao)) {
     const backup = aplicar(raiz, instalacao, ops);
     p.log.success(`Instalado para ${descreverInstalacao(instalacao)}.`);
     if (backup) p.log.info(`Backups em ${cor.cyan(path.join(raiz, backup))}`);
   }
 
-  // 5. Verificação e próximos passos.
+  // 6. Verificação e próximos passos.
   const verificacao = verificar(raiz);
   p.note(verificacao.map((i) => {
     const icone = { ok: cor.green('✓'), falha: cor.red('✗'), aviso: cor.yellow('·') }[i.estado];
