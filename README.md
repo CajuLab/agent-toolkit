@@ -177,6 +177,12 @@ A skill [publicar-tarefa](skills/publicar-tarefa/SKILL.md) confere o ticket, a b
 
 Depois da instalação, a skill é descoberta nativamente pelos dois agentes. No Claude Code, use `/publicar-tarefa`; em ambos, pode pedir **“Publique a tarefa #7304”**. O município e o repo são os confirmados na sessão.
 
+## Replicar correção entre municípios
+
+A skill [replicar-correcao](skills/replicar-correcao/SKILL.md) leva uma correção feita no município da sessão para os demais. Em cada um, verifica se o defeito existe e se o contexto é o mesmo (uma chamada inútil em um município pode ser usada em outro), mostra a triagem para confirmação, aplica em branch própria e entrega um relatório com os municípios resolvidos e o motivo dos não resolvidos. Não commita nem abre PR; para isso, use `publicar-tarefa` em cada município.
+
+No Claude Code, use `/replicar-correcao`; em ambos, pode pedir **“Replique esta correção para os outros municípios”**.
+
 ## Aplicação das regras
 
 A leitura das regras e a atualização da documentação são orientadas pelo `AGENTS.md` e executadas pelo agente durante a tarefa. Não há hooks de verificação das regras; o único hook é o de atualização do toolkit ao iniciar a sessão.
